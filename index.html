@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Финансы</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <header class="topbar">
+    <button class="icon-btn" id="settingsBtn" aria-label="Настройки">⚙</button>
+    <h1 class="topbar-title">Финансы</h1>
+    <div class="icon-btn-spacer" aria-hidden="true"></div>
+  </header>
+
+  <nav class="period-switch" id="periodSwitch">
+    <button class="period-pill active" data-period="week">Неделя</button>
+    <button class="period-pill" data-period="month">Месяц</button>
+    <button class="period-pill" data-period="year">Год</button>
+    <button class="period-pill" data-period="all">Всё</button>
+  </nav>
+
+  <section class="hero-card">
+    <div class="hero-label">Баланс</div>
+    <div class="hero-amount" id="heroAmount">0 ₽</div>
+    <div class="hero-stats">
+      <div class="hero-stat income">
+        <span class="hero-stat-icon">↑</span>
+        <span class="hero-stat-label">Доходы</span>
+        <span class="hero-stat-value" id="heroIncome">0 ₽</span>
+      </div>
+      <div class="hero-stat expense">
+        <span class="hero-stat-icon">↓</span>
+        <span class="hero-stat-label">Расходы</span>
+        <span class="hero-stat-value" id="heroExpense">0 ₽</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="tracker-head">
+      <h2>Структура</h2>
+      <div class="mini-switch" id="donutSwitch">
+        <button class="mini-pill active" data-mode="expense">Расходы</button>
+        <button class="mini-pill" data-mode="income">Доходы</button>
+      </div>
+    </div>
+
+    <div id="donutSection">
+      <div class="donut-wrap">
+        <svg viewBox="0 0 200 200" class="donut-svg" id="donutSvg"></svg>
+        <div class="donut-center">
+          <div class="donut-center-amount" id="donutAmount">0 ₽</div>
+          <div class="donut-center-label" id="donutLabel">расходов</div>
+        </div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="empty-state" id="donutEmpty" hidden>
+      <div class="empty-emoji">🌱</div>
+      <p>Пока нет данных за этот период</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="tracker-head">
+      <h2>Динамика</h2>
+      <div class="trend-caption" id="trendCaption">по дням</div>
+    </div>
+    <div class="trend-scroll" id="trendScroll">
+      <div class="trend-chart" id="trendChart"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="tracker-head">
+      <h2>История</h2>
+    </div>
+    <div id="txList" class="tx-list"></div>
+    <div class="empty-state" id="listEmpty" hidden>
+      <div class="empty-emoji">🧾</div>
+      <p>Пока нет операций за этот период.<br>Добавьте первую кнопкой «+» внизу справа.</p>
+      <button class="btn-secondary" id="emptyAddBtn">Добавить операцию</button>
+    </div>
+  </section>
+
+</div>
+
+<button class="fab" id="fabBtn" aria-label="Добавить операцию">+</button>
+
+<!-- Add / edit transaction sheet -->
+<div class="sheet-backdrop" id="txBackdrop"></div>
+<div class="sheet" id="txSheet" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-type-switch" id="typeSwitch">
+    <button class="type-pill expense active" data-type="expense">Расход</button>
+    <button class="type-pill income" data-type="income">Доход</button>
+  </div>
+
+  <div class="amount-field">
+    <input type="number" inputmode="decimal" id="amountInput" placeholder="0" autocomplete="off">
+    <span class="amount-currency" id="amountCurrency">₽</span>
+  </div>
+
+  <div class="field-label">Категория</div>
+  <div class="category-grid" id="categoryGrid"></div>
+
+  <div class="field-label">Заметка (необязательно)</div>
+  <input type="text" id="noteInput" class="text-input" placeholder="Например, обед с коллегами" maxlength="60">
+
+  <div class="field-label">Дата</div>
+  <input type="date" id="dateInput" class="text-input">
+
+  <button class="btn-primary" id="saveTxBtn" disabled>Сохранить</button>
+  <button class="btn-danger-text" id="deleteTxBtn" hidden>Удалить запись</button>
+</div>
+
+<!-- Settings sheet -->
+<div class="sheet-backdrop" id="settingsBackdrop"></div>
+<div class="sheet" id="settingsSheet" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <h3 class="sheet-title">Настройки</h3>
+
+  <div class="field-label" style="margin-top:0">Валюта</div>
+  <div class="currency-grid" id="currencyGrid"></div>
+
+  <p class="settings-note">Данные хранятся на этом устройстве. Если приложение открыто внутри Telegram, они дополнительно сохраняются в облаке Telegram и будут доступны вам с других устройств.</p>
+
+  <button class="btn-danger" id="resetBtn">Очистить все данные</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
